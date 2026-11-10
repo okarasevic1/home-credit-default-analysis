@@ -1,0 +1,5 @@
+data/dataset
+.env
+test_*.ipynb
+*dataset
+__pycache__
