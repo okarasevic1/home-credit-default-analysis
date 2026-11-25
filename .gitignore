@@ -4,3 +4,4 @@ test_*.ipynb
 *dataset
 __pycache__
 .vscode
+testing/
