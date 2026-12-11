@@ -1,10 +1,35 @@
-[build-system]
-requires = ["setuptools>=61.0"]
-build-backend = "setuptools.build_meta"
-
 [project]
-name = "HomeCreditDefaults"
+name = "homecreditdefaults"
 version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "okarasevic1", email = "skarasevic1@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "duckdb==2.0.1",
+    "graphviz>=0.21",
+    "joblib==1.6.0",
+    "kagglehub>=1.0.3",
+    "lightgbm==4.7.0",
+    "matplotlib==3.11.2",
+    "numpy==2.5.5",
+    "optuna==5.1.0",
+    "pandas==3.1.2",
+    "python-dotenv>=1.2.4",
+    "scikit-learn==1.10.0",
+    "scipy==1.18.1",
+    "seaborn==0.13.2",
+    "xgboost==3.4.1",
+]
+
+[project.scripts]
+homecreditdefaults = "homecreditdefaults:main"
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
 
 [tool.portfolio.paths]
 database_dir = "data"
@@ -13,5 +38,6 @@ etl = "ETL"
 models_dir = "models"
 
 [tool.setuptools.packages.find]
-where = ["."]
+where = ["src"]
 include = ["ETL*", "models*"]
+exclude = ["notebooks*"]
