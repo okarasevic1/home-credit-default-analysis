@@ -98,9 +98,9 @@ class Tree:
         metrics.ConfusionMatrixDisplay\
             .from_predictions(
                 self.test_Y, self.predicted_labels, 
-                display_labels=['Paid out', 'Default'], ax=ax
+                display_labels=['Paid out', 'Default'], ax=ax,
             )
-        plt.legend()
+
         plt.title(f'{self.model_name} Confusion Matrix')
         plt.tight_layout()
         plt.savefig(FIGS_EVAL / f'confusion_matrix_{self.model_name}.png', dpi=1200)
