@@ -9,7 +9,6 @@ import joblib
 import os
 from .helpers.visualization import Visualization
 
-
 class FeatureEngineering:
     '''
         Keeps original data in tables and creates new Views/Micto Tables 

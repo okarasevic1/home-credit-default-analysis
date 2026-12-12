@@ -17,6 +17,7 @@ dependencies = [
     "numpy==2.5.5",
     "optuna==5.1.0",
     "pandas==3.1.2",
+    "polars>=2.2.0",
     "python-dotenv>=1.2.4",
     "scikit-learn==1.10.0",
     "scipy==1.18.1",
@@ -36,6 +37,11 @@ database_dir = "data"
 file_data_dir = "data/kaggle_dataset"
 etl = "ETL"
 models_dir = "models"
+
+[tool.pytask.ini_options]
+filterwarnings = [
+    "ignore:No artists with labels found to put in legend:UserWarning",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

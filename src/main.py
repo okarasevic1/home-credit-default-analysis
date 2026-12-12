@@ -1,12 +1,16 @@
-from homecreditdefaults.ETL.extract_data import ExtractData
+from homecreditdefaults.ETL import extract_data, load
+import homecreditdefaults.models.trees.binary_trees as binary_trees
+from homecreditdefaults.models.logisitc_regression import LogisticRegression
+
 import duckdb
-from duckdb import col, when, ListValue
-from homecreditdefaults.ETL.load import Load
+import os 
+from dotenv import load_dotenv
+from pathlib import Path
 
 
 if __name__ == '__main__':
 
-    e = ExtractData()
+    e = extract_data.ExtractData()
     e.save_into_db()
 
     with duckdb.connect(':memory:') as connector:
@@ -20,10 +24,32 @@ if __name__ == '__main__':
         connector.sql('LOAD tpch;')
         connector.sql('CALL dbgen(sf=1)')
 
-        loader = Load(connector)
+        loader = load.Load(connector)
         main_tbl = loader.prepare_tables()
-        cleaned_data = loader.clean_data(main_tbl)
 
-        print(cleaned_data.columns)
-        
+        data_df = main_tbl.to_df()
+        data_df = data_df.drop(columns=data_df.filter(regex=r'SK_ID_.*').columns)
+        data_df = loader.clean_data(data_df)
+
         connector.close()
+
+
+# Split the data
+log_reg = LogisticRegression(data_df, 'TARGET', 1e-1, 10)
+train_set, val_set, test_set = log_reg.data_splitter()
+
+# XG Boost tree:
+xgb = binary_trees.DataClassification_XGB(
+    model_file_name='xgboost.json',
+    train_set=test_set, validation_set=val_set, test_set=test_set
+)
+xgb.prediction()
+xgb.evaluation()
+
+# LG Boost tree:
+lgbm = binary_trees.DataClassification_LGDT(
+    model_file_name='lightgbm_binary.pkl',
+    train_set=test_set, validation_set=val_set, test_set=test_set
+)
+lgbm.prediction()
+lgbm.evaluation()

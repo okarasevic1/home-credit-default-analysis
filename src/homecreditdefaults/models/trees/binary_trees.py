@@ -19,7 +19,7 @@ load_dotenv()
 HOME_DIR = Path(__file__).parents[4]
 MODEL_PATH = HOME_DIR / os.getenv('MODELS_PATH', 'src/homecreditdefaults/models/weights')
 
-EVAL_PATH = Path(__file__).parent / os.getenv('EVAL_PATH', 'eval')
+EVAL_PATH = Path(__file__).parents[2] / os.getenv('EVAL_PATH', 'eval')
 REPORTS_EVAL = EVAL_PATH / 'reports'
 FIGS_EVAL = EVAL_PATH / 'figs'
 
@@ -73,6 +73,10 @@ class Tree:
         log_text = f'{self.model_name} Classification: \n'
         for label, value in m.items():
             log_text += f'{label}: {value}\n'
+
+        print('--' * 30)
+        print(f'{self.model_name} Evaluation:\n')
+        print(log_text)
 
         with open(str(report_path / f'{self.model_name}_report.txt'), 'w') as f:
             f.write(log_text)
@@ -174,11 +178,14 @@ class DataClassification_XGB(Tree):
 
             D_train = xgboost.DMatrix(self.train_X, self.train_Y)
             D_valid = xgboost.DMatrix(self.val_X, self.val_Y)
+            early_stopping = xgboost.callback.EarlyStopping(rounds=50, save_best=True)
 
             # train model
             xgb = xgboost.train(
                 params=params, dtrain=D_train,
+                num_boost_round=500,
                 evals=[(D_train, 'Train'), (D_valid, 'Valid')],
+                callbacks=[early_stopping]
             )
             # save 
             xgb.save_model(str(model_path))
