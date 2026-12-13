@@ -9,7 +9,7 @@ class LogisticRegression:
 
     def __init__(self, df:pd.DataFrame, target_col_name:str, learning_rate:float, epochs:int):
         self.df = df.drop(labels=[target_col_name], axis=1)
-        self.truth_values = df[target_col_name]
+        self.truth_values = df[target_col_name].astype(int)
         self.target_col_name = target_col_name
         self.learning_rate = learning_rate
         self.epochs = epochs

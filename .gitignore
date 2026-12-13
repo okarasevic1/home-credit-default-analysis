@@ -5,3 +5,4 @@ test_*.ipynb
 __pycache__
 .vscode
 testing/
+.DS_Store

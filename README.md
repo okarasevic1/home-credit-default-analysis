@@ -27,7 +27,7 @@ relational tables), with a custom data pipeline built on **DuckDB + Parquet** an
     - Custom Baseline (From Scratch): Implemented Logistic Regression with Gradient Descent alongside custom preprocessing classes in Python and NumPy to validate data transformations and benchmark tree performance.
 
 5. Model Tuning: Adjusted class weights, learning rates, and tree depth parameters to handle the 8% target imbalance and maximize ROC-AUC.
-![Pipeline overview](docs/images/pipeline.png)
+![Pipeline overview](src/fig/sheme.png)
 
 ### Custom components
 - **`Data Loader`** — loads raw/cache Parquet, handles schema and typing.
@@ -50,7 +50,7 @@ Final test ROC AUC: **0.75–0.80**. The from-scratch logistic regression stays 
 not a benchmark — `.dropna()` left only ~40k rows, so its 0.60 describes a different, smaller problem.
 
 ## Result and Images
-![Feature importance](docs/images/feature_importance.png)
+![Feature importance](src/fig/feature_importance.png)
 
 | Version | Model | Test ROC AUC | What happened |
 |---|---|---|---|
@@ -58,7 +58,8 @@ not a benchmark — `.dropna()` left only ~40k rows, so its 0.60 describes a dif
 | Baseline | Logistic Regression (from scratch) | ~0.60 | Needed complete cases: `.dropna()` left only ~40k rows. Score isn't comparable — different, much smaller and biased sample. |
 | v2 | Tree ensemble + model-driven selection | **0.75–0.80** | Rebuilt `DataPipeline`: keep all features, handle missing values properly, let the model rank them. |
 
-![ROC AUC comparison](docs/images/roc_comparison.png)
+![ROC AUC comparison: LGBM](src/homecreditdefaults/eval/figs/roc_curve_LightGBM.png)
+![ROC AUC comparison: XGB](src/homecreditdefaults/eval/figs/roc_curve_XGBoost.png)
 
 ---
-*Data: [Home Credit Default Risk, Kaggle](https://www.kaggle.com/c/home-credit-default-risk).*
+*Data: [Home Credit Default Risk, Kaggle](https://www.kaggle.com/competitions/home-credit-default-risk).*

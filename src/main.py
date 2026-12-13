@@ -1,6 +1,7 @@
 from homecreditdefaults.ETL import extract_data, load
 import homecreditdefaults.models.trees.binary_trees as binary_trees
 from homecreditdefaults.models.logisitc_regression import LogisticRegression
+from xgboost import DMatrix
 
 import numpy as np
 import pandas as pd
@@ -8,6 +9,9 @@ import duckdb
 import os 
 from dotenv import load_dotenv
 from pathlib import Path
+
+
+load
 
 
 if __name__ == '__main__':
@@ -47,6 +51,9 @@ if __name__ == '__main__':
 
         test_data_df = test_data_df.drop(['TARGET'], axis=1)
 
+        test_data_df = test_data_df.drop(columns=test_data_df.filter(regex=r'SK_ID_.*').columns)
+        data_df = data_df.drop(columns=data_df.filter(regex=r'SK_ID_.*').columns)
+
         connector.close()
 
 
@@ -56,7 +63,6 @@ train_set, val_set, test_set = log_reg.data_splitter()
 print(f'Train data')
 print(f'Shape: {data_df.shape}')
 print(f'Sample:\n {data_df.sample(10)}')
-print(data_df[data_df['TARGET'].isnull()])
 
 # Split the training data
 print(f'\nTest data Kaggle')
@@ -78,3 +84,28 @@ lgbm = binary_trees.DataClassification_LGDT(
 )
 lgbm.prediction()
 lgbm.evaluation()
+
+# predict test data:
+# XGBoost tree
+d_matrix_x = DMatrix(test_data_df)
+xgb_result_df = pd.DataFrame(test_ndx)
+
+xgb_result_df['TARGET_PROB'] = xgb.model.predict(d_matrix_x)
+xgb_result_df['TARGET'] = np.around(xgb_result_df['TARGET_PROB'])
+
+# LGBM tree
+lgbm_result_df = pd.DataFrame(test_ndx)
+lgbm_result_df['TARGET_PROB'] = lgbm.model.predict(test_data_df)
+lgbm_result_df['TARGET'] = np.around(lgbm_result_df['TARGET_PROB'])
+
+
+# save results 
+SUB_SAMPLE_RES = Path(__file__).parent / 'submission'
+if not SUB_SAMPLE_RES.exists():
+    SUB_SAMPLE_RES.mkdir(parents=True, exist_ok=True)
+
+xgb_result_df.to_csv(SUB_SAMPLE_RES / 'xgb_submission.csv', sep=',', header=True, index=False)
+lgbm_result_df.to_csv(SUB_SAMPLE_RES / 'lgbm_submission.csv', sep=',', header=True, index=False)
+
+print(f'XGB post-prediction imbalance: {xgb_result_df["TARGET"].value_counts(normalize=True)}')
+print(f'LGBM post-prediction imbalance: {lgbm_result_df["TARGET"].value_counts(normalize=True)}')
